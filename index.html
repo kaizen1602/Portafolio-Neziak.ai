@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neziak | Soluciones Tecnológicas</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #050810;
+      --surface: #0d1117;
+      --border: rgba(88, 166, 255, 0.15);
+      --accent: #58a6ff;
+      --accent2: #a78bfa;
+      --accent3: #34d399;
+      --text: #e6edf3;
+      --muted: #7d8590;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ─── CANVAS BACKGROUND ─── */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.45;
+    }
+
+    /* ─── LAYOUT ─── */
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1.5rem;
+      gap: 3rem;
+    }
+
+    /* ─── HEADER / HERO ─── */
+    .hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    .logo-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 90px;
+      height: 90px;
+    }
+
+    .logo-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: conic-gradient(from 0deg, var(--accent), var(--accent2), var(--accent3), var(--accent)) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+      animation: spin 4s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .logo-inner {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0d1b2e, #111827);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: var(--accent);
+      text-shadow: 0 0 20px rgba(88,166,255,0.6);
+    }
+
+    .brand {
+      font-size: clamp(2.8rem, 8vw, 5rem);
+      font-weight: 900;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, #fff 20%, var(--accent) 60%, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .tagline {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: var(--muted);
+      max-width: 500px;
+      line-height: 1.6;
+    }
+
+    .tagline span {
+      color: var(--accent3);
+      font-weight: 600;
+    }
+
+    /* ─── STATUS BADGE ─── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      border-radius: 99px;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      background: rgba(52, 211, 153, 0.06);
+      font-size: 0.78rem;
+      color: var(--accent3);
+      letter-spacing: 0.05em;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent3);
+      box-shadow: 0 0 8px var(--accent3);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* ─── CARDS GRID ─── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      width: 100%;
+      max-width: 780px;
+    }
+
+    .card {
+      background: rgba(13, 17, 23, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .card:hover {
+      border-color: rgba(88, 166, 255, 0.45);
+      transform: translateY(-3px);
+    }
+
+    .card-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .card-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .card-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .card-value.accent { color: var(--accent); }
+
+    /* ─── PILLARS ─── */
+    .pillars {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: center;
+      max-width: 700px;
+    }
+
+    .pillar {
+      padding: 0.4rem 1rem;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: rgba(88,166,255,0.05);
+      font-size: 0.82rem;
+      color: var(--muted);
+      transition: all 0.25s;
+    }
+
+    .pillar:hover {
+      color: var(--accent);
+      border-color: rgba(88,166,255,0.4);
+      background: rgba(88,166,255,0.1);
+    }
+
+    /* ─── DIVIDER ─── */
+    .divider {
+      width: 100%;
+      max-width: 780px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.8rem;
+    }
+
+    footer .owner {
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.05em;
+      font-size: 0.9rem;
+    }
+
+    footer .meta {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    footer .meta strong {
+      color: #a0aec0;
+    }
+
+    /* ─── SCROLL FADE-IN ─── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(18px);
+      animation: fadeUp 0.7s ease forwards;
+    }
+    .fade-in:nth-child(1) { animation-delay: 0.1s; }
+    .fade-in:nth-child(2) { animation-delay: 0.25s; }
+    .fade-in:nth-child(3) { animation-delay: 0.4s; }
+    .fade-in:nth-child(4) { animation-delay: 0.55s; }
+    .fade-in:nth-child(5) { animation-delay: 0.65s; }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="page">
+
+  <!-- HERO -->
+  <section class="hero fade-in">
+    <div class="logo-wrap">
+      <div class="logo-ring"></div>
+      <div class="logo-inner">N</div>
+    </div>
+    <h1 class="brand">NEZIAK</h1>
+    <p class="tagline">
+      Ecosistema <span>SaaS</span> para la gestión inteligente de negocios.<br>
+      Automatización · Analítica · Escala.
+    </p>
+    <div class="badge">
+      <div class="badge-dot"></div>
+      Verificación de Negocio · Meta
+    </div>
+  </section>
+
+  <!-- FEATURE PILLS -->
+  <div class="pillars fade-in">
+    <span class="pillar">⚡ Automatización de procesos</span>
+    <span class="pillar">📊 Business Intelligence</span>
+    <span class="pillar">🔗 Integraciones API</span>
+    <span class="pillar">☁️ Cloud-native</span>
+    <span class="pillar">🛡️ Seguridad empresarial</span>
+    <span class="pillar">📱 Multiplataforma</span>
+  </div>
+
+  <!-- INFO CARDS -->
+  <div class="cards fade-in">
+    <div class="card">
+      <div class="card-icon">🏢</div>
+      <div class="card-label">Empresa</div>
+      <div class="card-value accent">Neziak</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🪪</div>
+      <div class="card-label">NIT</div>
+      <div class="card-value">1108252740-2</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">👤</div>
+      <div class="card-label">Representante Legal</div>
+      <div class="card-value">Kevin David Uribe Ocampo</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📍</div>
+      <div class="card-label">Dirección</div>
+      <div class="card-value">MZ D CA 3 BRR Reservas del Limonar,<br>Cartago, Valle del Cauca</div>
+    </div>
+  </div>
+
+  <div class="divider fade-in"></div>
+
+  <!-- FOOTER -->
+  <footer class="fade-in">
+    <div class="owner">KEVIN DAVID URIBE OCAMPO</div>
+    <div class="meta">
+      <strong>NIT:</strong> 1108252740-2 &nbsp;·&nbsp;
+      <strong>Ubicación:</strong> Cartago, Valle del Cauca, Colombia
+    </div>
+    <div class="meta" style="margin-top:0.3rem; font-size:0.72rem;">
+      © 2026 Neziak — Todos los derechos reservados
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  // Animated particle / grid background
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function randomBetween(a, b) { return a + Math.random() * (b - a); }
+
+  function initParticles() {
+    particles = [];
+    const count = Math.min(Math.floor((W * H) / 14000), 100);
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: randomBetween(0, W),
+        y: randomBetween(0, H),
+        vx: randomBetween(-0.2, 0.2),
+        vy: randomBetween(-0.15, 0.15),
+        r: randomBetween(1, 2.5),
+        alpha: randomBetween(0.2, 0.7),
+      });
+    }
+  }
+
+  function drawConnections() {
+    const maxDist = 140;
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < maxDist) {
+          const opacity = (1 - dist / maxDist) * 0.3;
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(88,166,255,${opacity})`;
+          ctx.lineWidth = 0.6;
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+
+    // subtle gradient overlay
+    const grad = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W,H)*0.7);
+    grad.addColorStop(0, 'rgba(88,166,255,0.04)');
+    grad.addColorStop(1, 'rgba(5,8,16,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    drawConnections();
+
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0) p.x = W;
+      if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H;
+      if (p.y > H) p.y = 0;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(88,166,255,${p.alpha})`;
+      ctx.fill();
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  resize();
+  initParticles();
+  animate();
+
+  window.addEventListener('resize', () => { resize(); initParticles(); });
+</script>
+</body>
+</html>
